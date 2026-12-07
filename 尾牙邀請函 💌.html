@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>尾牙邀請函 💌</title>
+<style>
+:root{
+  --bg:#ffeef3; --card:#ffffff; --text:#4a2c3a; --muted:#9a6b7e;
+  --pink:#ff5c8a; --pink-d:#e63e72; --soft:#ffd6e3; --line:#f3b9cc;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#2a1620; --card:#3a212e; --text:#ffe8f0; --muted:#d4a0b5;
+    --soft:#5a2e44; --line:#7a4259; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#2a1620; --card:#3a212e; --text:#ffe8f0; --muted:#d4a0b5;
+  --soft:#5a2e44; --line:#7a4259; color-scheme: dark;
+}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  display:flex; align-items:center; justify-content:center; overflow-x:hidden;
+}
+.card{
+  background:var(--card); width:min(92vw,420px); border-radius:28px;
+  padding:32px 24px 28px; text-align:center;
+  box-shadow:0 12px 40px rgba(255,92,138,.25); position:relative; z-index:2;
+}
+.emoji{font-size:64px; animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+h1{font-size:24px; margin:12px 0 6px; line-height:1.4}
+p{color:var(--muted); margin:0 0 20px; line-height:1.6}
+.btns{display:flex; gap:16px; justify-content:center; align-items:center; min-height:90px; flex-wrap:wrap}
+button{
+  font:inherit; font-weight:700; border:0; border-radius:999px; cursor:pointer;
+  padding:12px 28px; transition:transform .15s;
+}
+button:active{transform:scale(.95)}
+#yes{background:var(--pink); color:#fff; font-size:18px; box-shadow:0 6px 16px rgba(255,92,138,.4)}
+#yes:hover{background:var(--pink-d)}
+#no{background:var(--soft); color:var(--text); font-size:16px; z-index:5}
+.hidden{display:none}
+.chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:0 0 20px}
+.chip{background:var(--soft); color:var(--text); font-size:15px; padding:8px 16px; border:2px solid transparent}
+.chip.on{border-color:var(--pink); background:var(--pink); color:#fff}
+.permit{
+  border:3px dashed var(--line); border-radius:18px; padding:18px 14px; margin:16px 0; text-align:left;
+}
+.permit h2{margin:0 0 10px; text-align:center; font-size:20px; color:var(--pink)}
+.row{display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--soft); font-size:15px}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{font-weight:700; text-align:right}
+.stamp{
+  text-align:center; color:var(--pink); font-weight:900; font-size:22px;
+  border:3px solid var(--pink); border-radius:10px; display:inline-block; padding:2px 14px;
+  transform:rotate(-8deg); margin-top:12px;
+}
+.heart{position:fixed; bottom:-40px; font-size:28px; pointer-events:none; z-index:1; animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-110vh) rotate(30deg); opacity:0}}
+</style>
+</head>
+<body>
+<main class="card">
+
+  <section id="ask">
+    <div class="emoji" id="face">🥺</div>
+    <h1 id="title"></h1>
+    <p id="sub"></p>
+    <div class="btns" id="btns">
+      <button id="yes">好呀 💗</button>
+      <button id="no">不要</button>
+    </div>
+  </section>
+
+  <section id="done" class="hidden">
+    <div class="emoji">🥰</div>
+    <h1>太好了！尾牙之後想去哪？</h1>
+    <div class="chips" id="chips"></div>
+    <button id="confirm" class="chip on" style="font-size:17px">確認許可 ✅</button>
+  </section>
+
+  <section id="permit" class="hidden">
+    <div class="emoji">💌</div>
+    <h1>尾牙同行許可證</h1>
+    <div class="permit">
+      <h2>🎫 官方認證</h2>
+      <div class="row"><span>持有人</span><span id="pName"></span></div>
+      <div class="row"><span>日期</span><span id="pDate"></span></div>
+      <div class="row"><span>時間</span><span id="pTime"></span></div>
+      <div class="row"><span>地點</span><span id="pPlace"></span></div>
+      <div class="row"><span>尾牙後</span><span id="pFood"></span></div>
+      <div class="row"><span>有效期限</span><span>永久有效 ♾️</span></div>
+      <div style="text-align:center"><div class="stamp">已核准</div></div>
+    </div>
+    <p>截圖這張許可證傳給我，就正式生效囉 📸</p>
+  </section>
+
+</main>
+
+<script>
+/* ===== 修改這裡就能客製 ===== */
+const CONFIG = {
+  name: "羽絜寶貝",             // 她的暱稱
+  date: "2027/1/30（六）",     // 約會日期
+  time: "晚上，時間我再告訴妳",
+  place: "公司尾牙會場，我來接妳 🚗",
+  foods: ["續攤宵夜 🍢", "看夜景 🌃", "直接回家休息 🏠", "你決定 🤷"],
+  question: "1/30 要不要陪我去公司尾牙聚餐呀？",
+  sub: "我想帶最可愛的妳一起去，只差妳點頭～"
+};
+/* ============================ */
+
+const $ = id => document.getElementById(id);
+$("title").textContent = CONFIG.name + "，" + CONFIG.question;
+$("sub").textContent = CONFIG.sub;
+
+const noTexts = ["不要", "再想想？", "真的嗎？", "拜託嘛 🥺", "我會很難過喔", "我買好電影票了…", "再給你一次機會！", "不要這樣啦 😭", "最後一次機會！"];
+const faces = ["🥺","😢","😭","😭","💔","🥹","😿","🥺","😭"];
+let tries = 0, scale = 1, food = CONFIG.foods[0];
+
+function hearts(n){
+  for(let i=0;i<n;i++){
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = ["💗","💖","💕","✨","🌸"][Math.floor(Math.random()*5)];
+    h.style.left = Math.random()*100 + "vw";
+    h.style.animationDuration = (3 + Math.random()*3) + "s";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 6500);
+  }
+}
+
+function dodge(e){
+  if(e) e.preventDefault();
+  tries++;
+  const no = $("no");
+  no.textContent = noTexts[Math.min(tries, noTexts.length-1)];
+  $("face").textContent = faces[Math.min(tries, faces.length-1)];
+  scale = Math.min(scale + 0.18, 2.4);
+  $("yes").style.transform = "scale(" + scale + ")";
+  $("yes").style.margin = (scale*8) + "px";
+  no.style.position = "fixed";
+  const w = no.offsetWidth, h = no.offsetHeight;
+  no.style.left = Math.max(8, Math.random()*(window.innerWidth - w - 16)) + "px";
+  no.style.top = Math.max(8, Math.random()*(window.innerHeight - h - 16)) + "px";
+}
+$("no").addEventListener("pointerenter", dodge);
+$("no").addEventListener("pointerdown", dodge);
+$("no").addEventListener("click", dodge);
+
+$("yes").addEventListener("click", () => {
+  $("ask").classList.add("hidden");
+  $("done").classList.remove("hidden");
+  hearts(30);
+});
+
+CONFIG.foods.forEach((f, i) => {
+  const b = document.createElement("button");
+  b.className = "chip" + (i === 0 ? " on" : "");
+  b.textContent = f;
+  b.addEventListener("click", () => {
+    food = f;
+    document.querySelectorAll("#chips .chip").forEach(c => c.classList.remove("on"));
+    b.classList.add("on");
+  });
+  $("chips").appendChild(b);
+});
+
+$("confirm").addEventListener("click", () => {
+  $("pName").textContent = CONFIG.name;
+  $("pDate").textContent = CONFIG.date;
+  $("pTime").textContent = CONFIG.time;
+  $("pPlace").textContent = CONFIG.place;
+  $("pFood").textContent = food;
+  $("done").classList.add("hidden");
+  $("permit").classList.remove("hidden");
+  hearts(40);
+});
+</script>
+</body>
+</html>
